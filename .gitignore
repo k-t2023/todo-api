@@ -1,0 +1,11 @@
+# npmの依存パッケージ
+node_modules/
+
+# ビルド生成ファイル
+dist/
+
+# 環境変数
+.env
+
+# macOSのシステムファイル
+.DS_Store
