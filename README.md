@@ -1,0 +1,156 @@
+
+# Todo API
+
+## 概要
+
+Node.jsとTypeScriptを使用したタスク管理用のREST APIです。
+
+バックエンド開発の技術習得を目的とした学習用プロジェクトで、
+REST APIの設計・実装、CRUD操作、バリデーション、
+エラーハンドリングなどの学習を進めています。
+
+## 使用技術
+
+- Node.js
+- TypeScript
+- Node.js標準HTTPモジュール（node:http）
+- npm
+- tsx
+- Git / GitHub
+
+## 実装済み機能
+
+- Todo一覧取得
+- Todo新規登録
+- Todo更新
+- Todo削除
+- 入力値のバリデーション
+  - IDのチェック
+  - タイトルの必須・型チェック
+  - 完了状態（completed）の型チェック
+- エラーハンドリング
+  - 不正なJSONの検出
+  - 存在しないTodoの検出
+- 共通処理の実装
+  - JSONレスポンスの返却
+  - リクエストボディの取得
+  - JSON解析
+
+※ 現在はメモリ上でデータを管理しているため、
+サーバーを再起動するとデータは初期状態に戻ります。
+
+## セットアップ・起動方法
+
+### 1. リポジトリのクローン
+
+```bash
+git clone https://github.com/k-t2023/todo-api.git
+cd todo-api
+```
+
+### 2. 依存パッケージのインストール
+
+```bash
+npm ci
+```
+
+### 3. サーバーの起動
+
+```bash
+npx tsx server.ts
+```
+
+### 4. 動作確認
+
+ブラウザで以下のURLにアクセスします。
+
+http://localhost:3000
+
+以下のJSONが表示されれば起動成功です。
+
+```json
+{
+  "message": "Todo APIへようこそ!",
+  "version": "1.0.0"
+}
+```
+
+## APIエンドポイント一覧
+
+| HTTPメソッド | エンドポイント | 処理内容 |
+| --- | --- | --- |
+| GET | / | APIの起動確認 |
+| GET | /todos | Todo一覧取得 |
+| POST | /todos | Todo新規登録 |
+| PUT | /todos/:id | Todo更新 |
+| DELETE | /todos/:id | Todo削除 |
+
+### HTTPステータスコード
+
+| ステータスコード | 内容 |
+| --- | --- |
+| 200 OK | 処理成功 |
+| 201 Created | 新規登録成功 |
+| 400 Bad Request | リクエスト内容が不正 |
+| 404 Not Found | 指定されたTodoまたはエンドポイントが存在しない |
+| 500 Internal Server Error | 予期しないエラー |
+
+## APIの実行例
+
+### Todo一覧取得（GET）
+
+```bash
+curl -i http://localhost:3000/todos
+```
+
+### Todo新規登録（POST）
+
+```bash
+curl -i -X POST http://localhost:3000/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title":"REST APIの勉強"}'
+```
+
+### Todo更新（PUT）
+
+```bash
+curl -i -X PUT http://localhost:3000/todos/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title":"TypeScriptの勉強","completed":true}'
+```
+
+### Todo削除（DELETE）
+
+```bash
+curl -i -X DELETE http://localhost:3000/todos/1
+```
+
+### バリデーションエラーの確認
+
+空白のタイトルを指定した場合
+
+```bash
+curl -i -X POST http://localhost:3000/todos \
+  -H "Content-Type: application/json" \
+  -d '{"title":"   "}'
+```
+
+レスポンス（400 Bad Request）
+
+```json
+{
+  "error": "タイトルは空でない文字列で入力してください"
+}
+```
+
+## 今後の実装予定
+
+- 既存コードのリファクタリング
+  - 共通処理の整理
+  - ファイル・ディレクトリ構成の見直し
+- データベース接続
+  - Todoデータの永続化
+  - データベースを使用したCRUD操作
+- 認証・認可機能の実装
+- 自動テストの実装
+- エラーハンドリングの改善
