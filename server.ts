@@ -60,6 +60,23 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
     } 
 }
 
+function getTodoId(url: string): number | null {
+    const parts = url.split("/");
+    const id = Number(parts[2]);
+
+    if (!Number.isInteger(id) || id <= 0) {
+        return null;
+    }
+    return id;
+}
+
+function hasValidTitle(data: unknown): data is { title: string } {
+    if (data === null || typeof data !== "object" || !("title" in data) || typeof data.title !== "string" || data.title.trim() === "") {
+        return false;
+    }
+    return true;
+}
+
 const server = createServer(async(req, res) => {
     if (req.url === "/todos" && req.method === "GET") {
         sendJson(res, 200, todos);
@@ -80,14 +97,12 @@ const server = createServer(async(req, res) => {
 
         console.log("受信データ:", data);
 
-        if (data === null || typeof data !== "object" || !("title" in data) || typeof data.title !== "string" || data.title.trim() === "") {
+        if (hasValidTitle(data) === false) {
             sendJson(res, 400, {
                 error: "タイトルは空でない文字列で入力してください"
             });
             return;
         }
-
-        console.log(data.title);
 
         todos.push({
             id: nextId,
@@ -100,17 +115,12 @@ const server = createServer(async(req, res) => {
         sendJson(res, 201, todos);
         
     } else if (req.url?.startsWith("/todos/") && req.method === "PUT") {
-        const parts = req.url.split("/");
+        const id = getTodoId(req.url);
 
-        const id = Number(parts[2]);
-
-        if (!Number.isInteger(id) || id <= 0) {
+        if(id === null){
             sendJson(res, 400, {error: "IDは正の整数で指定してください"});
             return;
         }
-
-        console.log("取得したID:", id);
-        console.log("IDの型:", typeof id);
 
         const todo = todos.find((todo) => todo.id === id);
         console.log("検索結果:", todo);
@@ -133,7 +143,7 @@ const server = createServer(async(req, res) => {
             return;
         }
 
-        if (data === null || typeof data !== "object" || !("title" in data) || typeof data.title !== "string" || data.title.trim() === "") {
+        if (hasValidTitle(data) === false) {
             sendJson(res, 400, {
                 error: "タイトルは空でない文字列で入力してください"
             });
@@ -150,12 +160,9 @@ const server = createServer(async(req, res) => {
         todo.completed = data.completed;
         sendJson(res, 200, todo);
     } else if (req.method === "DELETE" && req.url?.startsWith("/todos/")) {
-        const parts = req.url.split("/");
-        const id = Number(parts[2]);
+        const id = getTodoId(req.url);
 
-        console.log("取得したID:", id);
-
-        if (!Number.isInteger(id) || id <= 0) {
+        if(id === null){
             sendJson(res, 400, {error: "IDは正の整数で指定してください"});
             return;
         }
