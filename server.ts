@@ -1,8 +1,6 @@
-import {
-    createServer,
-    type ServerResponse,
-    type IncomingMessage
-} from "node:http";
+import { createServer } from "node:http";
+import { sendJson, readJson } from "./utils/http.js";
+import { getTodoId, hasValidTitle } from "./utils/validation.js";
 import type { Todo } from "./types.js";
 
 
@@ -11,71 +9,7 @@ const todos: Todo[] = [
     { "id": 2,"title": "Node.jsの勉強","completed": true }
 ];
 
-
 let nextId: number = 3;
-
-function sendJson(
-    res: ServerResponse,
-    statusCode: number,
-    data: unknown
-): void {
-    res.writeHead(statusCode, {
-        "Content-Type": "application/json; charset=utf-8",
-    });
-
-    res.end(JSON.stringify(data));
-}
-
-function readBody(req: IncomingMessage): Promise<string> {
-    return new Promise<string>((resolve, reject) => {
-        let body = "";
-
-        req.on("data", (chunk) => {
-            body += chunk.toString();
-        });
-
-        req.on("end", () => {
-            resolve(body);
-        });
-
-        req.on("error", (error) => {
-            reject(error);
-        });
-    });
-}
-
-async function readJson(req: IncomingMessage): Promise<unknown> {
-    let body: string;
-
-    try {
-        body = await readBody(req);
-    } catch {
-        throw new Error("リクエストボディの取得に失敗しました");
-    }
-
-    try {
-        return JSON.parse(body);
-    } catch {
-        throw new Error("JSONの形式が正しくありません");
-    } 
-}
-
-function getTodoId(url: string): number | null {
-    const parts = url.split("/");
-    const id = Number(parts[2]);
-
-    if (!Number.isInteger(id) || id <= 0) {
-        return null;
-    }
-    return id;
-}
-
-function hasValidTitle(data: unknown): data is { title: string } {
-    if (data === null || typeof data !== "object" || !("title" in data) || typeof data.title !== "string" || data.title.trim() === "") {
-        return false;
-    }
-    return true;
-}
 
 const server = createServer(async(req, res) => {
     if (req.url === "/todos" && req.method === "GET") {
