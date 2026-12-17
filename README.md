@@ -17,6 +17,10 @@ REST APIの設計・実装、CRUD操作、バリデーション、
 - npm
 - tsx
 - Git / GitHub
+- MySQL 8.4
+- mysql2
+- Docker / Docker Compose
+- Adminer
 
 ## 実装済み機能
 
@@ -54,13 +58,63 @@ cd todo-api
 npm ci
 ```
 
-### 3. サーバーの起動
+### 3. 環境変数の設定
+
+```bash
+cp .env.example .env
+```
+
+.env ファイルを開き、MySQLのパスワードを設定します。
+
+### 4. Dockerコンテナの起動
+
+```bash
+docker compose up -d
+```
+
+MySQLとAdminerが起動していることを確認します。
+
+```bash
+docker compose ps
+```
+
+### 5. データベースの初期設定
+
+ブラウザでAdminerにアクセスします。
+
+http://localhost:8080
+
+以下の情報でログインします。
+
+| 項目 | 設定値 |
+| --- | --- |
+| システム | MySQL |
+| サーバ | mysql |
+| ユーザ名 | todo_user |
+| パスワード | .env の MYSQL_PASSWORD |
+| データベース | todo_db |
+
+初回環境構築時に、AdminerのSQLコマンドから
+`sql/schema.sql` の内容を実行します。
+
+※ 初期データの重複を防ぐため、SQLの実行は初回のみとします。
+
+### 6. データベース接続テスト
+
+```bash
+npx tsx --env-file=.env test-db.ts
+```
+
+Todoの初期データがコンソールに表示されれば接続成功です。
+
+
+### 7. サーバーの起動
 
 ```bash
 npx tsx server.ts
 ```
 
-### 4. 動作確認
+### 8. 動作確認
 
 ブラウザで以下のURLにアクセスします。
 
@@ -142,6 +196,18 @@ curl -i -X POST http://localhost:3000/todos \
   "error": "タイトルは空でない文字列で入力してください"
 }
 ```
+
+## データベース接続に関する注意事項
+
+- 現在はローカル開発環境を対象としています。
+- データベースの接続情報は .env ファイルで管理しています。
+- .env ファイルは Git の管理対象外としています。
+- MySQLの認証時に `allowPublicKeyRetrieval: true` を
+  設定していますが、ローカル開発環境に限定した設定です。
+- 本番環境ではTLSによる暗号化通信など、
+  安全な接続方法を使用する必要があります。
+- 現時点ではデータベースへの接続・データ取得テストまで
+  実装しており、REST APIの各CRUD処理はメモリ上で動作しています。
 
 ## 今後の実装予定
 
