@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { sendJson, readJson } from "./utils/http.js";
 import { getTodoId, hasValidTitle } from "./utils/validation.js";
+import { getTodos } from "./repositories/todoRepository.js";
 import type { Todo } from "./types.js";
 
 
@@ -13,8 +14,13 @@ let nextId: number = 3;
 
 const server = createServer(async(req, res) => {
     if (req.url === "/todos" && req.method === "GET") {
-        sendJson(res, 200, todos);
-        return;
+        try {
+            sendJson(res, 200, await getTodos());
+            return;            
+        } catch  (error) {
+            console.error("Todo一覧取得エラー:", error);
+            sendJson(res,500,{error: "Todo一覧の取得に失敗しました"});
+        }
     } else if (req.url === "/todos" && req.method === "POST") {
         let data;
 
