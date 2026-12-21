@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { sendJson, readJson } from "./utils/http.js";
 import { getTodoId, hasValidTitle } from "./utils/validation.js";
-import { getTodos } from "./repositories/todoRepository.js";
+import { getTodos, createTodo } from "./repositories/todoRepository.js";
 import type { Todo } from "./types.js";
 
 
@@ -44,7 +44,15 @@ const server = createServer(async(req, res) => {
             return;
         }
 
-        todos.push({
+        try {
+            sendJson(res, 201, await createTodo(data.title));
+            return;
+        } catch (error) {
+            console.error("Todo登録エラー:", error);
+            sendJson(res, 500, {error: "Todoの登録に失敗しました"});
+        }
+
+        /*todos.push({
             id: nextId,
             title: data.title,
             completed: false
@@ -52,7 +60,7 @@ const server = createServer(async(req, res) => {
 
         nextId++;
 
-        sendJson(res, 201, todos);
+        sendJson(res, 201, todos);*/
         
     } else if (req.url?.startsWith("/todos/") && req.method === "PUT") {
         const id = getTodoId(req.url);
