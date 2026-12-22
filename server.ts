@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { sendJson, readJson } from "./utils/http.js";
 import { getTodoId, hasValidTitle } from "./utils/validation.js";
-import { getTodos, createTodo } from "./repositories/todoRepository.js";
+import { getTodos, createTodo, updateTodo } from "./repositories/todoRepository.js";
 import type { Todo } from "./types.js";
 
 
@@ -51,30 +51,12 @@ const server = createServer(async(req, res) => {
             console.error("Todo登録エラー:", error);
             sendJson(res, 500, {error: "Todoの登録に失敗しました"});
         }
-
-        /*todos.push({
-            id: nextId,
-            title: data.title,
-            completed: false
-        });
-
-        nextId++;
-
-        sendJson(res, 201, todos);*/
         
     } else if (req.url?.startsWith("/todos/") && req.method === "PUT") {
         const id = getTodoId(req.url);
 
         if(id === null){
             sendJson(res, 400, {error: "IDは正の整数で指定してください"});
-            return;
-        }
-
-        const todo = todos.find((todo) => todo.id === id);
-        console.log("検索結果:", todo);
-
-        if (todo === undefined) {
-            sendJson(res, 404, {error: "Todoが見つかりません"});
             return;
         }
 
@@ -104,9 +86,18 @@ const server = createServer(async(req, res) => {
             return;
         }
 
-        todo.title = data.title;
-        todo.completed = data.completed;
-        sendJson(res, 200, todo);
+        try {
+            const todo = await updateTodo(id,data.title,data.completed);
+            if (todo === null) {
+                sendJson(res, 404, {error: "Todoが見つかりません"});
+                return;
+            }
+            sendJson(res, 200, todo);
+        } catch (error) {
+            console.error("Todo更新エラー:", error);
+            sendJson(res, 500, {error: "Todoの更新に失敗しました"});
+        }        
+
     } else if (req.method === "DELETE" && req.url?.startsWith("/todos/")) {
         const id = getTodoId(req.url);
 

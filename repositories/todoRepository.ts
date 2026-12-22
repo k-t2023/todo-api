@@ -31,3 +31,23 @@ export async function createTodo(title: string): Promise<Todo> {
     return todo;
 
 }
+
+export async function updateTodo(id: number,title: string,completed: boolean): Promise<Todo | null> {
+    const [result] = await pool.execute<ResultSetHeader>(
+        "UPDATE todos SET title = ?, completed = ? WHERE id = ?",
+        [title, completed, id]
+    );
+    
+    if (result.affectedRows === 0) {
+        return null;
+    }
+    
+    const todo: Todo = {
+        id: id,
+        title: title,
+        completed: completed
+    };
+
+    return todo;
+
+}
