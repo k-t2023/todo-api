@@ -1,16 +1,7 @@
 import { createServer } from "node:http";
 import { sendJson, readJson } from "./utils/http.js";
 import { getTodoId, hasValidTitle } from "./utils/validation.js";
-import { getTodos, createTodo, updateTodo } from "./repositories/todoRepository.js";
-import type { Todo } from "./types.js";
-
-
-const todos: Todo[] = [
-    { "id": 1,"title": "TypeScriptの勉強","completed": false },
-    { "id": 2,"title": "Node.jsの勉強","completed": true }
-];
-
-let nextId: number = 3;
+import { getTodos, createTodo, updateTodo, deleteTodo } from "./repositories/todoRepository.js";
 
 const server = createServer(async(req, res) => {
     if (req.url === "/todos" && req.method === "GET") {
@@ -106,17 +97,18 @@ const server = createServer(async(req, res) => {
             return;
         }
 
-        const index = todos.findIndex((todo) => todo.id === id);
+        try {
+            const result = await deleteTodo(id);
 
-        console.log("検索した位置:", index);
-
-        if (index === -1) {
-            sendJson(res, 404, {error: "Todoが見つかりません"});
-            return;
-        }
-
-        todos.splice(index, 1);
-        sendJson(res, 200, {message: "Todoを削除しました"});
+            if (result === false) {
+                sendJson(res, 404, {error: "Todoが見つかりません"});
+                return;
+            }
+            sendJson(res, 200, {message: "Todoを削除しました"});
+        } catch (error) {
+            console.error("Todo削除エラー:", error);
+            sendJson(res, 500, {error: "Todoの削除に失敗しました"});
+        }  
     } else if (req.url === "/") {    
         sendJson(res, 200, { message: "Todo APIへようこそ!",version: "1.0.0" });
     } else {

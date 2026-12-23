@@ -49,5 +49,17 @@ export async function updateTodo(id: number,title: string,completed: boolean): P
     };
 
     return todo;
+}
 
+export async function deleteTodo(id: number): Promise<boolean> {
+    const [result] = await pool.execute<ResultSetHeader>(
+        "DELETE FROM todos WHERE id = ?",
+        [id]
+    );
+    
+    if (result.affectedRows === 0) {
+        return false;
+    }
+    
+    return true;
 }
