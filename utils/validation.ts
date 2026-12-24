@@ -14,3 +14,11 @@ export function hasValidTitle(data: unknown): data is { title: string } {
     }
     return true;
 }
+
+export function hasValidCompleted(data: unknown): data is { completed: boolean } {
+    if (data === null || typeof data !== "object" || !("completed" in data) || typeof data.completed !== "boolean") {
+        return false;
+    }
+    return true;
+}
+

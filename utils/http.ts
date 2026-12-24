@@ -15,6 +15,10 @@ export function sendJson(
     res.end(JSON.stringify(data));
 }
 
+type ReadJsonResult =
+    | { success: true; data: unknown }
+    | { success: false };
+
 function readBody(req: IncomingMessage): Promise<string> {
     return new Promise<string>((resolve, reject) => {
         let body = "";
@@ -33,7 +37,7 @@ function readBody(req: IncomingMessage): Promise<string> {
     });
 }
 
-export  async function readJson(req: IncomingMessage): Promise<unknown> {
+export async function readJson(req: IncomingMessage): Promise<unknown> {
     let body: string;
 
     try {
@@ -47,4 +51,20 @@ export  async function readJson(req: IncomingMessage): Promise<unknown> {
     } catch {
         throw new Error("JSONの形式が正しくありません");
     } 
+}
+
+export async function readJsonOrRespond( req: IncomingMessage, res: ServerResponse ): Promise<ReadJsonResult> {
+    let data: unknown;
+
+    try {
+        data = await readJson(req);
+    } catch (error){
+        if (error instanceof Error) {
+            sendJson(res,400,{error: error.message});
+        } else {
+            sendJson(res,500,{error: "予期しないエラーが発生しました"});
+        }
+        return { success: false };
+    }
+    return { success: true, data };
 }

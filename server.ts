@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
-import { sendJson, readJson } from "./utils/http.js";
-import { getTodoId, hasValidTitle } from "./utils/validation.js";
+import { sendJson, readJson, readJsonOrRespond } from "./utils/http.js";
+import { getTodoId, hasValidTitle, hasValidCompleted } from "./utils/validation.js";
 import { getTodos, createTodo, updateTodo, deleteTodo } from "./repositories/todoRepository.js";
 
 const server = createServer(async(req, res) => {
@@ -13,7 +13,14 @@ const server = createServer(async(req, res) => {
             sendJson(res,500,{error: "Todo一覧の取得に失敗しました"});
         }
     } else if (req.url === "/todos" && req.method === "POST") {
-        let data;
+        const result = await readJsonOrRespond(req, res);
+
+        if (result.success === false) {
+            return;
+        }
+
+        const data = result.data;
+        /*let data;
 
         try {
             data = await readJson(req);
@@ -26,7 +33,7 @@ const server = createServer(async(req, res) => {
             return;
         }
 
-        console.log("受信データ:", data);
+        console.log("受信データ:", data);*/
 
         if (hasValidTitle(data) === false) {
             sendJson(res, 400, {
@@ -51,7 +58,15 @@ const server = createServer(async(req, res) => {
             return;
         }
 
-        let data;
+        const result = await readJsonOrRespond(req, res);
+
+        if (result.success === false) {
+            return;
+        }
+
+        const data = result.data;
+
+        /*let data;
 
         try {
             data = await readJson(req);
@@ -62,7 +77,7 @@ const server = createServer(async(req, res) => {
                 sendJson(res,500,{error: "予期しないエラーが発生しました"});
             }
             return;
-        }
+        }*/
 
         if (hasValidTitle(data) === false) {
             sendJson(res, 400, {
@@ -71,8 +86,9 @@ const server = createServer(async(req, res) => {
             return;
         }
 
-        if (!("completed" in data) || typeof data.completed !== "boolean") {
-            sendJson(res, 400, {error: "completedはboolean型で指定してください"
+        if (hasValidCompleted(data) === false) {
+            sendJson(res, 400, {
+                error: "completedはboolean型で指定してください"
             });
             return;
         }
