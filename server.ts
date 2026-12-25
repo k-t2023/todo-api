@@ -1,17 +1,13 @@
 import { createServer } from "node:http";
-import { sendJson, readJson, readJsonOrRespond } from "./utils/http.js";
+import { sendJson, readJsonOrRespond } from "./utils/http.js";
 import { getTodoId, hasValidTitle, hasValidCompleted } from "./utils/validation.js";
-import { getTodos, createTodo, updateTodo, deleteTodo } from "./repositories/todoRepository.js";
+import { createTodo, updateTodo, deleteTodo } from "./repositories/todoRepository.js";
+import { handleGetTodos } from "./controllers/todoController.js";
 
 const server = createServer(async(req, res) => {
     if (req.url === "/todos" && req.method === "GET") {
-        try {
-            sendJson(res, 200, await getTodos());
-            return;            
-        } catch  (error) {
-            console.error("Todo一覧取得エラー:", error);
-            sendJson(res,500,{error: "Todo一覧の取得に失敗しました"});
-        }
+        await handleGetTodos(res);
+        return;
     } else if (req.url === "/todos" && req.method === "POST") {
         const result = await readJsonOrRespond(req, res);
 
@@ -20,20 +16,6 @@ const server = createServer(async(req, res) => {
         }
 
         const data = result.data;
-        /*let data;
-
-        try {
-            data = await readJson(req);
-        } catch  (error) {
-            if (error instanceof Error) {
-                sendJson(res,400,{error: error.message});
-            } else {
-                sendJson(res,500,{error: "予期しないエラーが発生しました"});
-            }
-            return;
-        }
-
-        console.log("受信データ:", data);*/
 
         if (hasValidTitle(data) === false) {
             sendJson(res, 400, {
@@ -65,19 +47,6 @@ const server = createServer(async(req, res) => {
         }
 
         const data = result.data;
-
-        /*let data;
-
-        try {
-            data = await readJson(req);
-        } catch (error){
-            if (error instanceof Error) {
-                sendJson(res,400,{error: error.message});
-            } else {
-                sendJson(res,500,{error: "予期しないエラーが発生しました"});
-            }
-            return;
-        }*/
 
         if (hasValidTitle(data) === false) {
             sendJson(res, 400, {
